@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolanaPulse - Solana ecosystem analytics</title>
+<meta name="description" content="SolanaPulse is an analytics dashboard for the Solana ecosystem: market-cap breakdown, SOL price charts, top movers, trending narratives and a daily market digest, all from live CoinGecko data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23140f2e'/%3E%3Cpath d='M8 11h16l-3 3H5zM8 16.5h16l-3 3H5zM8 22h16l-3 3H5z' fill='%2314f195'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="34" height="34"><rect width="32" height="32" rx="7" fill="#9945ff"/><path d="M8 11h16l-3 3H5zM8 16.5h16l-3 3H5zM8 22h16l-3 3H5z" fill="#14f195"/></svg>
+    </span>
+    <div>
+      <h1>SolanaPulse</h1>
+      <p class="tagline">The pulse of the Solana ecosystem, measured live.</p>
+    </div>
+  </div>
+  <div class="status">
+    <span id="data-pill" class="pill">Connecting to CoinGecko&hellip;</span>
+    <span id="last-updated" class="muted">Not updated yet</span>
+    <button id="refresh-now" class="btn">Refresh now</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" aria-label="Key figures">
+    <div class="kpi">
+      <span class="kpi-label">SOL price</span>
+      <strong id="kpi-sol-price" class="kpi-value">&ndash;</strong>
+      <span id="kpi-sol-change" class="kpi-sub muted">&ndash;</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Solana ecosystem market cap</span>
+      <strong id="kpi-eco-mcap" class="kpi-value">&ndash;</strong>
+      <span class="kpi-sub muted">Top 100 tokens, stablecoins excluded</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">SOL share of the ecosystem</span>
+      <strong id="kpi-sol-share" class="kpi-value">&ndash;</strong>
+      <span class="kpi-sub muted">SOL market cap / ecosystem market cap</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Global crypto market cap</span>
+      <strong id="kpi-global-mcap" class="kpi-value">&ndash;</strong>
+      <span id="kpi-global-change" class="kpi-sub muted">&ndash;</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Ecosystem 24h volume</span>
+      <strong id="kpi-eco-volume" class="kpi-value">&ndash;</strong>
+      <span class="kpi-sub muted">Top 100 tokens, stablecoins excluded</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col-main">
+      <section class="panel" aria-label="Price chart">
+        <div class="panel-head">
+          <h2>Price chart</h2>
+          <div class="chart-controls">
+            <select id="chart-token" aria-label="Token to chart"></select>
+            <div class="range-toggle" role="group" aria-label="Chart range">
+              <button data-days="7" class="range-btn active">7 days</button>
+              <button data-days="30" class="range-btn">30 days</button>
+            </div>
+          </div>
+        </div>
+        <p class="muted small">Market chart from CoinGecko. Pick a token to chart it instead of SOL.</p>
+        <div class="chart-wrap">
+          <canvas id="price-chart" height="260"></canvas>
+          <div id="chart-tip" class="chart-tip" hidden></div>
+        </div>
+        <div id="chart-stats" class="chart-stats"></div>
+      </section>
+
+      <section class="panel" aria-label="Market cap breakdown">
+        <div class="panel-head">
+          <h2>Where the market cap sits</h2>
+          <span class="muted small">Top 100 ecosystem tokens, by group</span>
+        </div>
+        <p class="muted small">Groups are SolanaPulse's own classification of the top tokens; the market caps are CoinGecko data. Stablecoins are shown apart because CoinGecko lists their full global market cap in this category, not just the value held on Solana.</p>
+        <div id="breakdown" class="breakdown"><p class="muted">Loading market data&hellip;</p></div>
+      </section>
+
+      <section class="panel" aria-label="Ecosystem table">
+        <div class="panel-head">
+          <h2>Solana ecosystem &mdash; top 20 by market cap</h2>
+          <span class="muted small">Stablecoins excluded</span>
+        </div>
+        <p class="muted small">Data by CoinGecko.</p>
+        <div class="table-wrap">
+          <table class="market-table">
+            <thead>
+              <tr><th>#</th><th>Token</th><th>Price</th><th>24h</th><th>7d</th><th>24h volume</th><th>Market cap</th></tr>
+            </thead>
+            <tbody id="eco-table"><tr><td colspan="7" class="muted">Loading live market data&hellip;</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="panel digest" aria-label="Daily market digest">
+        <div class="panel-head">
+          <h2>Daily market digest</h2>
+          <span id="digest-date" class="muted small"></span>
+        </div>
+        <div id="digest"><p class="muted">Writing the digest from live data&hellip;</p></div>
+        <details class="sources">
+          <summary>Where every figure came from</summary>
+          <ul id="digest-sources"></ul>
+        </details>
+      </section>
+
+      <section class="panel" aria-label="SOL at a glance">
+        <div class="panel-head">
+          <h2>SOL at a glance</h2>
+          <span class="muted small">Staking-relevant stats</span>
+        </div>
+        <dl id="sol-glance" class="stats-list"><dt class="muted">Loading&hellip;</dt></dl>
+        <p class="muted small">CoinGecko does not publish a staking yield, so SolanaPulse does not invent one. Circulating supply is what a staker watches: it sets the denominator for every yield and dilution figure.</p>
+      </section>
+
+      <section class="panel" aria-label="Top movers">
+        <div class="panel-head">
+          <h2>Top movers &mdash; 24h</h2>
+          <span class="muted small">Stablecoins excluded</span>
+        </div>
+        <div class="movers">
+          <div>
+            <h3 class="movers-title up">Biggest gainers</h3>
+            <ol id="gainers" class="mover-list"><li class="muted">Loading&hellip;</li></ol>
+          </div>
+          <div>
+            <h3 class="movers-title down">Biggest losers</h3>
+            <ol id="losers" class="mover-list"><li class="muted">Loading&hellip;</li></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Trending narratives">
+        <div class="panel-head">
+          <h2>Trending narratives</h2>
+          <span class="muted small">What CoinGecko search is hot on</span>
+        </div>
+        <div id="trending"><p class="muted">Loading trending data&hellip;</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>. Market caps, prices, charts and trending data are CoinGecko data; SolanaPulse groups tokens, draws the charts and writes the digest from those numbers. Group labels and digest wording are SolanaPulse's own. Not financial advice.</p>
+  <p><a href="https://github.com/Da2ja3/solanapulse" target="_blank" rel="noopener">SolanaPulse on GitHub</a> &middot; Built for the Superteam x CoinGecko Long Tail hackathon, Analytics, Data &amp; Media track, December 2026.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
